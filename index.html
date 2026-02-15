@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CW WORX // Trainer</title>
+    <style>
+        :root {
+            /* Palette */
+            --bg-color: #0b0c10;
+            --panel-bg: #1f2833;
+            --border: #45a29e;
+            --text-main: #c5c6c7;
+            --accent: #66fcf1;
+            --accent-dim: rgba(102, 252, 241, 0.1);
+            --shadow: rgba(0,0,0,0.5);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* --- Header & Logo --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #2c3038;
+            padding-bottom: 15px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: -1px;
+            color: #fff;
+            user-select: none;
+        }
+        .logo span { color: var(--accent); }
+
+        /* --- Reference Dropdown --- */
+        .ref-container {
+            position: relative;
+        }
+
+        #ref-btn {
+            background: transparent;
+            border: 1px solid var(--text-main);
+            color: var(--text-main);
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        #ref-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .ref-dropdown {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            width: 300px;
+            max-height: 400px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--accent);
+            box-shadow: 0 10px 30px #000;
+            border-radius: 6px;
+            z-index: 100;
+            overflow-y: auto;
+            display: none; 
+            padding: 10px;
+        }
+
+        .ref-dropdown.show { display: block; }
+
+        .ref-section {
+            margin-bottom: 15px;
+        }
+        .ref-header {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #888;
+            border-bottom: 1px solid #444;
+            margin-bottom: 8px;
+            padding-bottom: 2px;
+        }
+        .ref-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .ref-item {
+            font-family: monospace;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-main);
+        }
+        .ref-code { color: var(--accent); font-weight: bold; }
+
+        /* --- Main Interface --- */
+        .readout {
+            background-color: #000;
+            border: 1px solid #333;
+            border-left: 4px solid var(--accent);
+            height: 120px;
+            padding: 20px;
+            margin-bottom: 30px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 1.8rem;
+            color: var(--accent);
+            text-shadow: 0 0 8px var(--accent-dim);
+            display: flex;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            align-content: flex-end;
+        }
+
+        .input-deck {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .key-pad {
+            flex: 1;
+            background: var(--panel-bg);
+            border: 1px solid #333;
+            border-radius: 4px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.1rem;
+            font-family: monospace;
+            font-weight: 600;
+            transition: all 0.05s;
+        }
+
+        .key-pad.pressed {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-dim);
+            transform: scale(0.98);
+        }
+
+        /* --- Sliders --- */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: #151515;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .control-group span { color: var(--accent); }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        /* --- Power Button & LED --- */
+        .system-tray {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        button#power-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid #444;
+            padding: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+        button#power-btn:hover { border-color: var(--accent); color: #fff; }
+        button#power-btn.on {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .led {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #222;
+            border: 1px solid #444;
+            transition: all 0.1s;
+        }
+        .led.active {
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            border-color: #fff;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #444;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header>
+        <div class="logo">CW <span>WORX</span></div>
+        
+        <div class="ref-container">
+            <button id="ref-btn">Code Ref &#9662;</button>
+            <div id="ref-menu" class="ref-dropdown">
+                </div>
+        </div>
+    </header>
+
+    <div class="readout" id="decoder"></div>
+
+    <div class="input-deck">
+        <div id="key-dit" class="key-pad">&larr; (DIT)</div>
+        <div id="key-dah" class="key-pad">&rarr; (DAH)</div>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>Speed <span id="wpm-val">20 WPM</span></label>
+            <input type="range" id="wpm-slider" min="5" max="40" value="20">
+        </div>
+        <div class="control-group">
+            <label>Tone <span id="freq-val">600 Hz</span></label>
+            <input type="range" id="freq-slider" min="300" max="900" value="600">
+        </div>
+    </div>
+
+    <div class="system-tray">
+        <button id="power-btn">INITIALIZE AUDIO</button>
+        <div id="led" class="led"></div>
+    </div>
+
+    <div class="footer">
+        INPUT: [ LEFT ARROW ] FOR DITS &nbsp;//&nbsp; [ RIGHT ARROW ] FOR DAHS
+    </div>
+</div>
+
+<script>
+    /* -----------------------------------------------------------
+       DATA & SETUP
+       ----------------------------------------------------------- */
+    
+    const morseData = [
+        { char: "A", code: ".-", type: "letter" }, { char: "B", code: "-...", type: "letter" },
+        { char: "C", code: "-.-.", type: "letter" }, { char: "D", code: "-..", type: "letter" },
+        { char: "E", code: ".", type: "letter" }, { char: "F", code: "..-.", type: "letter" },
+        { char: "G", code: "--.", type: "letter" }, { char: "H", code: "....", type: "letter" },
+        { char: "I", code: "..", type: "letter" }, { char: "J", code: ".---", type: "letter" },
+        { char: "K", code: "-.-", type: "letter" }, { char: "L", code: ".-..", type: "letter" },
+        { char: "M", code: "--", type: "letter" }, { char: "N", code: "-.", type: "letter" },
+        { char: "O", code: "---", type: "letter" }, { char: "P", code: ".--.", type: "letter" },
+        { char: "Q", code: "--.-", type: "letter" }, { char: "R", code: ".-.", type: "letter" },
+        { char: "S", code: "...", type: "letter" }, { char: "T", code: "-", type: "letter" },
+        { char: "U", code: "..-", type: "letter" }, { char: "V", code: "...-", type: "letter" },
+        { char: "W", code: ".--", type: "letter" }, { char: "X", code: "-..-", type: "letter" },
+        { char: "Y", code: "-.--", type: "letter" }, { char: "Z", code: "--..", type: "letter" },
+        { char: "0", code: "-----", type: "number" }, { char: "1", code: ".----", type: "number" },
+        { char: "2", code: "..---", type: "number" }, { char: "3", code: "...--", type: "number" },
+        { char: "4", code: "....-", type: "number" }, { char: "5", code: ".....", type: "number" },
+        { char: "6", code: "-....", type: "number" }, { char: "7", code: "--...", type: "number" },
+        { char: "8", code: "---..", type: "number" }, { char: "9", code: "----.", type: "number" },
+        { char: ".", code: ".-.-.-", type: "punct" }, { char: ",", code: "--..--", type: "punct" },
+        { char: "?", code: "..--..", type: "punct" }, { char: "/", code: "-..-.", type: "punct" }
+    ];
+
+    const morseMap = {};
+    morseData.forEach(item => morseMap[item.code] = item.char);
+
+    /* -----------------------------------------------------------
+       UI LOGIC
+       ----------------------------------------------------------- */
+    
+    const els = {
+        wpmSlider: document.getElementById('wpm-slider'),
+        freqSlider: document.getElementById('freq-slider'),
+        wpmVal: document.getElementById('wpm-val'),
+        freqVal: document.getElementById('freq-val'),
+        powerBtn: document.getElementById('power-btn'),
+        led: document.getElementById('led'),
+        decoder: document.getElementById('decoder'),
+        keyDit: document.getElementById('key-dit'),
+        keyDah: document.getElementById('key-dah'),
+        refBtn: document.getElementById('ref-btn'),
+        refMenu: document.getElementById('ref-menu')
+    };
+
+    function buildRefMenu() {
+        const categories = { letter: "Letters", number: "Numbers", punct: "Punctuation" };
+        for (const [type, label] of Object.entries(categories)) {
+            const section = document.createElement('div');
+            section.className = 'ref-section';
+            const header = document.createElement('div');
+            header.className = 'ref-header';
+            header.innerText = label;
+            section.appendChild(header);
+            const grid = document.createElement('div');
+            grid.className = 'ref-grid';
+            morseData.filter(i => i.type === type).forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'ref-item';
+                row.innerHTML = `<span>${item.char}</span> <span class="ref-code">${item.code}</span>`;
+                grid.appendChild(row);
+            });
+            section.appendChild(grid);
+            els.refMenu.appendChild(section);
+        }
+    }
+    buildRefMenu();
+
+    els.refBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        els.refMenu.classList.toggle('show');
+    });
+    
+    document.addEventListener('click', (e) => {
+        if (!els.refMenu.contains(e.target) && e.target !== els.refBtn) {
+            els.refMenu.classList.remove('show');
+        }
+    });
+
+    /* -----------------------------------------------------------
+       KEYER ENGINE (Iambic Mode B)
+       ----------------------------------------------------------- */
+
+    let audioCtx, gainNode, oscillator;
+    let isAudioOn = false;
+    let wpm = 20;
+    let frequency = 600;
+    let dotLen = 1200 / wpm;
+
+    const STATE = { IDLE: 0, PLAYING_DIT: 1, PLAYING_DAH: 2 };
+    let currentState = STATE.IDLE;
+    
+    let paddleState = { left: false, right: false };
+    let nextElement = null;
+    let buffer = { text: "", charTimer: null, wordTimer: null };
+
+    els.powerBtn.addEventListener('click', () => {
+        if (audioCtx) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        oscillator = audioCtx.createOscillator();
+        gainNode = audioCtx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = frequency;
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        gainNode.gain.value = 0;
+        oscillator.start();
+        isAudioOn = true;
+        els.powerBtn.classList.add('on');
+        els.powerBtn.innerText = "SYSTEM ACTIVE";
+    });
+
+    els.wpmSlider.addEventListener('input', (e) => {
+        wpm = parseInt(e.target.value);
+        dotLen = 1200 / wpm;
+        els.wpmVal.innerText = wpm + " WPM";
+    });
+    els.freqSlider.addEventListener('input', (e) => {
+        frequency = parseInt(e.target.value);
+        if(oscillator) oscillator.frequency.value = frequency;
+        els.freqVal.innerText = frequency + " Hz";
+    });
+
+    /* --- UPDATED KEYBOARD HANDLERS (Arrow Keys) --- */
+    document.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        
+        if (e.key === "ArrowLeft") {
+            e.preventDefault(); 
+            paddleState.left = true;
+            els.keyDit.classList.add('pressed');
+            checkStart();
+        } 
+        else if (e.key === "ArrowRight") {
+            e.preventDefault(); 
+            paddleState.right = true;
+            els.keyDah.classList.add('pressed');
+            checkStart();
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (e.key === "ArrowLeft") {
+            paddleState.left = false;
+            els.keyDit.classList.remove('pressed');
+        } else if (e.key === "ArrowRight") {
+            paddleState.right = false;
+            els.keyDah.classList.remove('pressed');
+        }
+    });
+
+    function checkStart() {
+        if (!isAudioOn) return;
+        if (currentState === STATE.IDLE) {
+            processLoop();
+        } else {
+            if (currentState === STATE.PLAYING_DIT && paddleState.right) nextElement = 'dah';
+            if (currentState === STATE.PLAYING_DAH && paddleState.left) nextElement = 'dit';
+        }
+    }
+
+    function processLoop() {
+        let play = null;
+        if (nextElement) {
+            play = nextElement;
+            nextElement = null;
+        } else if (paddleState.left && paddleState.right) {
+            play = (currentState === STATE.PLAYING_DIT) ? 'dah' : 'dit';
+            if (currentState === STATE.IDLE) play = 'dit';
+        } else if (paddleState.left) play = 'dit';
+        else if (paddleState.right) play = 'dah';
+
+        if (!play) {
+            currentState = STATE.IDLE;
+            startGapTimers();
+            return;
+        }
+
+        clearTimeout(buffer.charTimer);
+        clearTimeout(buffer.wordTimer);
+        tx(play);
+    }
+
+    function tx(type) {
+        currentState = (type === 'dit') ? STATE.PLAYING_DIT : STATE.PLAYING_DAH;
+        const dur = (type === 'dit') ? dotLen : (dotLen * 3);
+        const now = audioCtx.currentTime;
+
+        gainNode.gain.cancelScheduledValues(now);
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(1, now + 0.005);
+        gainNode.gain.setValueAtTime(1, now + (dur/1000) - 0.005);
+        gainNode.gain.linearRampToValueAtTime(0, now + (dur/1000));
+
+        els.led.classList.add('active');
+        buffer.text += (type === 'dit') ? "." : "-";
+
+        setTimeout(() => {
+            els.led.classList.remove('active');
+            if (type === 'dit' && paddleState.right) nextElement = 'dah';
+            if (type === 'dah' && paddleState.left) nextElement = 'dit';
+
+            setTimeout(() => {
+                if (type === 'dit' && paddleState.right) nextElement = 'dah';
+                if (type === 'dah' && paddleState.left) nextElement = 'dit';
+                processLoop();
+            }, dotLen);
+        }, dur);
+    }
+
+    function startGapTimers() {
+        const charGap = dotLen * 3.5;
+        const wordGap = dotLen * 7;
+
+        buffer.charTimer = setTimeout(() => {
+            if (buffer.text) {
+                const char = morseMap[buffer.text] || "?";
+                print(char);
+                buffer.text = "";
+                
+                buffer.wordTimer = setTimeout(() => {
+                    print(" ");
+                }, wordGap - charGap);
+            }
+        }, charGap);
+    }
+
+    function print(txt) {
+        els.decoder.textContent += txt;
+        els.decoder.scrollTop = els.decoder.scrollHeight;
+    }
+</script>
+</body>
+</html>
